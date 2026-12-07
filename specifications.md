@@ -105,7 +105,9 @@ Flow:
 8. A missing or empty `MEMORY.md` still injects the contract, with "(empty)" as
    the index.
 9. Only `MEMORY.md` is injected. Memory files are read by the agent with `read`
-   when relevant, never by the extension.
+   when relevant, never by the extension. Since the agent rarely opens them, the prompt asks
+   for an index hook that states the fact itself, not its topic: the index
+   alone must be enough to act on.
 10. Disabled (`enabled: false` or the env var): no directory is created,
     `sections.memory` is deleted, the `tool_result` hook does nothing.
 
@@ -198,7 +200,7 @@ In the body, link to related memories with `[[name]]`, where `name` is the other
 
 `user`: who the user is (role, expertise, preferences). `feedback`: guidance the user has given on how you should work, both corrections and confirmed approaches; include the why. `project`: ongoing work, goals, or constraints not derivable from the code or git history; convert relative dates to absolute. `reference`: pointers to external resources (URLs, dashboards, tickets).
 
-After writing the file, add a one-line pointer in `MEMORY.md` (`- [Title](file.md) — hook`). `MEMORY.md` is the index loaded into context each session — one line per memory, no frontmatter, never put memory content there. Only its first 200 lines (25 KB) are loaded.
+After writing the file, add a one-line pointer in `MEMORY.md` (`- [Title](file.md) — hook`). `MEMORY.md` is the index loaded into context each session — one line per memory, no frontmatter, no Why/How details. Memory files are not loaded, only read when you open them, so make the hook carry the fact itself in a few words (`- [Indentation](indent.md) — tabs, never spaces`), not a topic (`— about indentation`). Only its first 200 lines (25 KB) are loaded.
 
 Before saving, check for an existing file that already covers it. Update that file (with the `edit` tool) rather than creating a duplicate; delete memories that turn out to be wrong. Don't save what the repo already records (code structure, past fixes, git history, AGENTS.md) or what only matters to this conversation; if asked to remember one of those, ask what was non-obvious about it and save that instead. Don't save what an MCP server or other external tool returned, even if asked: it goes in your answer, and only a bare pointer to it (a URL, a ticket id) belongs in memory. When the user confirms or decides something about it, save that fact or decision, with only as much of the rest as it needs to make sense. When the user says "remember that…", save it now.
 
