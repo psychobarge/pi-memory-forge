@@ -1,40 +1,88 @@
 # pi-mem-forge
 
-A pi extension that gives the agent a per-project memory, modelled on Claude Code's auto-memory. The agent writes one small Markdown file per fact with pi's own `write`/`edit` tools and keeps a one-line-per-memory index, `MEMORY.md`. The extension injects that index into the system prompt at session start.
+[![npm version](https://img.shields.io/npm/v/pi-mem-forge)](https://www.npmjs.com/package/pi-mem-forge)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![pi extension](https://img.shields.io/badge/pi-extension-8A2BE2)](https://pi.dev)
+[![node](https://img.shields.io/badge/node-%3E%3D22.18-339933)](https://nodejs.org)
 
-## How it works
+A [pi](https://pi.dev) extension that gives the agent a **per-project memory**, modelled on Claude Code's auto-memory: pi remembers your preferences, corrections and project pitfalls from one session to the next.
 
-- Memories live in `~/.pi/agent/projects/<project-slug>/memory/`. The slug is the project root with every non-alphanumeric character replaced by `-`. Inside git, the root is the main worktree, so sub-folders and linked worktrees share one memory; a submodule gets its own.
-- `MEMORY.md` is read once per session (and again after `/tree` navigation and after compaction). Only its first 200 lines or 25 KB are injected, as a `<memory>` section. Writes made during a session show up at the next session, `/tree` navigation or compaction.
-- When a `write`/`edit` (or a `bash` command naming `MEMORY.md`) leaves `MEMORY.md` over that limit, the tool result tells the agent to shorten it.
-- Memory files themselves are never injected: the agent reads them when they are relevant. Since it seldom does, the prompt asks for index lines that state the fact itself (`- [Indentation](indent.md) — tabs, never spaces`), not its topic.
-- What an MCP server or other external tool returned is never saved, only a pointer to it (URL, ticket id) and what the user decided about it.
+The agent writes one small Markdown file per fact with pi's own `write`/`edit` tools and keeps a one-line-per-memory index, `MEMORY.md`. The extension injects that index into the system prompt. No dedicated tools, no search engine, no daily log.
 
-## Command
+## Install
 
-`/memory` lists the stored memories and the folder path, then offers: *Open folder*, *Show MEMORY.md*, *Disable / Enable for this project*.
+```bash
+pi install npm:pi-mem-forge@beta   # or: pi install git:github.com/psychobarge/pi-mem-forge
+pi -e ./                           # try a local checkout
+```
+
+Restart pi or run `/reload` to activate.
+
+## Use
+
+Nothing to do: tell pi "remember that…", or correct it, and it saves a memory. From the next session on, it starts with the index in context.
+
+| Command | What it does |
+|---|---|
+| `/memory` | List the stored memories (name, type, description) and the folder path, then offer *Open folder*, *Show MEMORY.md*, *Disable / Enable for this project* |
+
+### How it works
+
+- **Where:** `~/.pi/agent/projects/<project-slug>/memory/`. The slug is the project root with every non-alphanumeric character replaced by `-`. Inside git, the root is the main worktree, so sub-folders and linked worktrees share one memory; a submodule gets its own.
+- **What a memory is:** one file per fact, with a `name`, a `description` and a type (`user`, `feedback`, `project`, `reference`) in its frontmatter, plus a one-line entry in `MEMORY.md`.
+- **What is injected:** `MEMORY.md` only, as a `<memory>` section, read once per session and again after `/tree` navigation and after compaction. Only its first 200 lines or 25 KB are injected.
+- **Index lines carry the fact.** Memory files are never injected: the agent reads them when relevant, and seldom does. So the prompt asks for index lines that state the fact itself (`- [Indentation](indent.md) — tabs, never spaces`), not its topic.
+- **Size warning:** when a `write`/`edit` (or a `bash` command naming `MEMORY.md`) leaves `MEMORY.md` over the limit, the tool result tells the agent to shorten it.
+- **Not saved:** what the repo already records (code, git history, `AGENTS.md`), what only matters to the current conversation, and what an MCP server or other external tool returned (only a pointer to it, and what you decided about it).
 
 ## Settings
 
-`~/.pi/agent/pi-mem-forge.json` (global) and `<project>/.pi/pi-mem-forge.json` (project, read only when the project is trusted):
+Global: `~/.pi/agent/pi-mem-forge.json`. Per project (trusted projects only): `.pi/pi-mem-forge.json`.
 
 ```json
-{ "enabled": true, "memoryDir": "~/my-memories" }
+{
+  "enabled": true,
+  "memoryDir": "~/my-memories"
+}
 ```
 
-- `enabled` (default `true`).
-- `memoryDir`: replaces `~/.pi/agent/projects` as the base directory. **Global file only.** A project file cannot redirect memory.
-- `PI_MEM_FORGE_DISABLE=1` turns the extension off whatever the settings say; `/memory` cannot re-enable it while it is set.
+| Key | Meaning |
+|---|---|
+| `enabled` | Turn memory on or off. Default `true`. `/memory` toggles it in the project file |
+| `memoryDir` | Replaces `~/.pi/agent/projects` as the base directory; the `<project-slug>/memory/` part is kept. **Global file only:** a project file cannot redirect memory |
 
-## Limits
+`PI_MEM_FORGE_DISABLE=1` turns the extension off whatever the settings say; `/memory` cannot re-enable it while it is set. An unreadable settings file is ignored with a warning.
 
-- **Moving or renaming a repository gives it a new slug and so a new, empty memory.** Nothing is migrated: move the old `memory/` folder by hand if you want to keep it.
-- Two pi sessions on the same project share the same files; the last write wins.
-- No global memory: global instructions stay in `~/.pi/agent/AGENTS.md`.
-
-## Development
+## Develop
 
 ```bash
+npm install
+npm test          # node --test, no build step: pi loads the TypeScript directly
 npm run typecheck
-npm test
 ```
+
+The behaviour is specified in [specifications.md](specifications.md).
+
+## Known limitations
+
+- **Moving or renaming a repository gives it a new slug, so a new empty memory.** Nothing is migrated: move the old `memory/` folder by hand.
+- **Two pi sessions on the same project share the same files;** the last write wins.
+- **No automatic recall:** unlike Claude Code, memory files are not injected when relevant. The index line has to be enough.
+- **No global memory:** global instructions stay in `~/.pi/agent/AGENTS.md`.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## My other pi extensions & tools
+
+| Extension/tool | What it does | Install |
+|---|---|---|
+| [pi-spec-mode](https://github.com/psychobarge/pi-spec-mode) | Writes feature specs with the agent and keeps them true to the code | `pi install npm:pi-spec-mode` |
+| [pi-deepseek-peak](https://github.com/psychobarge/pi-deepseek-peak) | Shows DeepSeek peak-hour status and corrects session prices | `pi install npm:pi-deepseek-peak` |
+| [pi-deepseek-vision](https://github.com/psychobarge/pi-deepseek-vision) | Gives DeepSeek vision through a local or remote vision LLM | `pi install npm:pi-deepseek-vision` |
+| [pi-sessions](https://github.com/psychobarge/pi-sessions) | Terminal UI for browsing, previewing, resuming and managing Pi sessions | `pipx install pi-sessions-tui` |
+
+## License
+
+MIT
