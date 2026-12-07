@@ -7,7 +7,7 @@
 
 A [pi](https://pi.dev) extension that gives the agent a **per-project memory**, modelled on Claude Code's auto-memory: pi remembers your preferences, corrections and project pitfalls from one session to the next.
 
-The agent writes one small Markdown file per fact with pi's own `write`/`edit` tools and keeps a one-line-per-memory index, `MEMORY.md`. The extension injects that index into the system prompt. No dedicated tools, no search engine, no daily log.
+The agent writes one small Markdown file per fact with pi's own `write`/`edit` tools and keeps a one-line-per-memory index, `MEMORY.md`. The extension injects that index into the system prompt. No dedicated tools, no search engine, no daily log, no bulshit.
 
 ## Install
 
@@ -20,7 +20,7 @@ Restart pi or run `/reload` to activate.
 
 ## Use
 
-Nothing to do: tell pi "remember that…", or correct it, and it saves a memory. From the next session on, it starts with the index in context.
+The agent saves corrections and preferences on its own; say "remember that…" to be sure. How often it saves unprompted depends on the model. From the next session on, it starts with the index in context.
 
 | Command | What it does |
 |---|---|
