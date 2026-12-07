@@ -33,6 +33,21 @@ test("project root: sub-folder and linked worktree share the main root; non-git 
   assert.equal(projectRoot(plain), plain);
 });
 
+test("project root: each submodule gets its own root", () => {
+  const base = tmp("sm-");
+  const git = (cwd: string, ...a: string[]) =>
+    execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", "-c", "protocol.file.allow=always", ...a], { cwd, stdio: "ignore" });
+  mkdirSync(join(base, "lib"));
+  mkdirSync(join(base, "super"));
+  for (const d of ["lib", "super"]) (git(join(base, d), "init", "-q"), git(join(base, d), "commit", "-q", "--allow-empty", "-m", "x"));
+  const sup = join(base, "super");
+  git(sup, "submodule", "add", "-q", "../lib", "a");
+  git(sup, "submodule", "add", "-q", "../lib", "b");
+  assert.equal(projectRoot(join(sup, "a")), join(sup, "a"));
+  assert.equal(projectRoot(join(sup, "b")), join(sup, "b"));
+  assert.equal(projectRoot(sup), sup);
+});
+
 test("truncation: 199 and 200 lines kept whole, 201 cut with a note", () => {
   assert.equal(truncateIndex(nLines(199)), nLines(199).trimEnd());
   assert.equal(truncateIndex(nLines(200)), nLines(200).trimEnd());

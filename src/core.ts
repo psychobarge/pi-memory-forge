@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 
 export const MAX_LINES = 200;
 export const MAX_BYTES = 25 * 1024;
@@ -17,11 +17,13 @@ export const slug = (root: string) => root.replace(/[^A-Za-z0-9]/g, "-");
 
 /** The main worktree root, so every worktree and sub-folder of a repo shares one memory; `cwd` outside git or without git. */
 export function projectRoot(cwd: string): string {
+  const git = (...args: string[]) =>
+    execFileSync("git", ["rev-parse", "--path-format=absolute", ...args], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   try {
-    const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], {
-      cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-    return common ? dirname(common) : cwd;
+    const common = git("--git-common-dir");
+    // a submodule's common dir is `<super>/.git/modules/<name>`: its parent is shared by every submodule
+    if (basename(common) === ".git") return dirname(common);
+    return git("--show-toplevel") || cwd;
   } catch {
     return cwd;
   }

@@ -75,7 +75,9 @@ Flow:
 2. `<project-slug>` is derived from the project root:
    - inside a git repository: the main worktree root (the parent of
      `git rev-parse --git-common-dir`), so every worktree and every
-     sub-folder of the same repo shares one memory;
+     sub-folder of the same repo shares one memory; in a submodule (whose
+     common dir is `<super>/.git/modules/<name>`), its own top level
+     (`git rev-parse --show-toplevel`), so submodules never share a memory;
    - outside git: `ctx.cwd`.
    The absolute root path has every character outside `[A-Za-z0-9]` replaced by
    `-` (same scheme as Claude Code: `/Users/me/repo` → `-Users-me-repo`).
