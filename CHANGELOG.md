@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.2] - 2026-12-07
+
+### Changed
+
+- The prompt asks the agent to save a memory on its own, without being asked, after a correction, a confirmed non-obvious approach, something the user says about themselves, or a project constraint the code does not show. Before, only "remember that…" triggered a save.
+
 ## [0.1.0-beta.1] - 2026-12-07
 
 First public beta.
