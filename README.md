@@ -4,10 +4,11 @@ A pi extension that gives the agent a per-project memory, modelled on Claude Cod
 
 ## How it works
 
-- Memories live in `~/.pi/agent/projects/<project-slug>/memory/`. The slug is the project root with every non-alphanumeric character replaced by `-`. Inside git, the root is the main worktree, so sub-folders and linked worktrees share one memory.
-- `MEMORY.md` is read once per session (and again after `/tree` navigation and after compaction). Only its first 200 lines or 25 KB are injected, as a `<memory>` section. Writes made during a session show up from the next session on.
+- Memories live in `~/.pi/agent/projects/<project-slug>/memory/`. The slug is the project root with every non-alphanumeric character replaced by `-`. Inside git, the root is the main worktree, so sub-folders and linked worktrees share one memory; a submodule gets its own.
+- `MEMORY.md` is read once per session (and again after `/tree` navigation and after compaction). Only its first 200 lines or 25 KB are injected, as a `<memory>` section. Writes made during a session show up at the next session, `/tree` navigation or compaction.
 - When a `write`/`edit` (or a `bash` command naming `MEMORY.md`) leaves `MEMORY.md` over that limit, the tool result tells the agent to shorten it.
-- Memory files themselves are never injected: the agent reads them when they are relevant.
+- Memory files themselves are never injected: the agent reads them when they are relevant. Since it seldom does, the prompt asks for index lines that state the fact itself (`- [Indentation](indent.md) — tabs, never spaces`), not its topic.
+- What an MCP server or other external tool returned is never saved, only a pointer to it (URL, ticket id) and what the user decided about it.
 
 ## Command
 
@@ -23,7 +24,7 @@ A pi extension that gives the agent a per-project memory, modelled on Claude Cod
 
 - `enabled` (default `true`).
 - `memoryDir`: replaces `~/.pi/agent/projects` as the base directory. **Global file only.** A project file cannot redirect memory.
-- `PI_MEM_FORGE_DISABLE=1` turns the extension off whatever the settings say.
+- `PI_MEM_FORGE_DISABLE=1` turns the extension off whatever the settings say; `/memory` cannot re-enable it while it is set.
 
 ## Limits
 
