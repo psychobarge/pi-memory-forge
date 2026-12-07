@@ -1,6 +1,6 @@
 # pi-memory-forge
 
-[![npm version](https://img.shields.io/npm/v/pi-memory-forge)](https://www.npmjs.com/package/pi-memory-forge)
+[![npm version](https://img.shields.io/npm/v/pi-memory-forge/beta)](https://www.npmjs.com/package/pi-memory-forge)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![pi extension](https://img.shields.io/badge/pi-extension-8A2BE2)](https://pi.dev)
 [![node](https://img.shields.io/badge/node-%3E%3D22.18-339933)](https://nodejs.org)
