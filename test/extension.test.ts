@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFi
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import memForge from "../src/index.ts";
+import memoryForge from "../src/index.ts";
 import { memoryDir } from "../src/core.ts";
 
 type Handler = (event: any, ctx: any) => any;
@@ -27,7 +27,7 @@ function harness(opts: { trusted?: boolean } = {}) {
     isProjectTrusted: () => opts.trusted ?? false,
     ui: { notify: (m: string) => notes.push(m), select: async () => undefined as string | undefined } as any,
   };
-  memForge(pi);
+  memoryForge(pi);
   const fire = async (e: string, event: any = {}) => {
     let out;
     for (const h of handlers[e] ?? []) out = (await h({ type: e, ...event }, ctx)) ?? out;
@@ -96,7 +96,7 @@ test("a bash command naming MEMORY.md that leaves it over the limit gets a warni
 
 test("disabled by the env var: no directory, no section, no warning", async () => {
   const h = harness();
-  process.env.PI_MEM_FORGE_DISABLE = "1";
+  process.env.PI_MEMORY_FORGE_DISABLE = "1";
   try {
     await h.fire("session_start", { reason: "startup" });
     assert.equal(await h.prompt(), undefined);
@@ -104,7 +104,7 @@ test("disabled by the env var: no directory, no section, no warning", async () =
     mkdirSync(h.dir, { recursive: true });
     assert.equal(await h.write(join(h.dir, "MEMORY.md"), "- x\n".repeat(201)), undefined);
   } finally {
-    delete process.env.PI_MEM_FORGE_DISABLE;
+    delete process.env.PI_MEMORY_FORGE_DISABLE;
   }
 });
 
@@ -116,21 +116,21 @@ test("/memory lists memories and Disable writes the project file, effective next
   h.ctx.ui.select = async (t: string, o: string[]) => ((title = t), o[2]);
   await h.commands.memory.handler("", h.ctx);
   assert.match(title, /- tabs \[feedback\] — uses tabs/);
-  assert.deepEqual(JSON.parse(readFileSync(join(h.cwd, ".pi", "pi-mem-forge.json"), "utf8")), { enabled: false });
+  assert.deepEqual(JSON.parse(readFileSync(join(h.cwd, ".pi", "pi-memory-forge.json"), "utf8")), { enabled: false });
   assert.equal(await h.prompt(), undefined);
 });
 
 test("/memory cannot enable memory while the env var forces it off", async () => {
   const h = harness({ trusted: true });
-  process.env.PI_MEM_FORGE_DISABLE = "1";
+  process.env.PI_MEMORY_FORGE_DISABLE = "1";
   try {
     await h.fire("session_start", { reason: "startup" });
     h.ctx.ui.select = async (_t: string, o: string[]) => o[2];
     await h.commands.memory.handler("", h.ctx);
     assert.ok(!existsSync(join(h.cwd, ".pi")));
-    assert.match(h.notes.at(-1)!, /PI_MEM_FORGE_DISABLE/);
+    assert.match(h.notes.at(-1)!, /PI_MEMORY_FORGE_DISABLE/);
   } finally {
-    delete process.env.PI_MEM_FORGE_DISABLE;
+    delete process.env.PI_MEMORY_FORGE_DISABLE;
   }
 });
 

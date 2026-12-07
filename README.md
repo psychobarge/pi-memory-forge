@@ -1,6 +1,6 @@
-# pi-mem-forge
+# pi-memory-forge
 
-[![npm version](https://img.shields.io/npm/v/pi-mem-forge)](https://www.npmjs.com/package/pi-mem-forge)
+[![npm version](https://img.shields.io/npm/v/pi-memory-forge)](https://www.npmjs.com/package/pi-memory-forge)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![pi extension](https://img.shields.io/badge/pi-extension-8A2BE2)](https://pi.dev)
 [![node](https://img.shields.io/badge/node-%3E%3D22.18-339933)](https://nodejs.org)
@@ -12,7 +12,7 @@ The agent writes one small Markdown file per fact with pi's own `write`/`edit` t
 ## Install
 
 ```bash
-pi install npm:pi-mem-forge@beta   # or: pi install git:github.com/psychobarge/pi-mem-forge
+pi install npm:pi-memory-forge@beta   # or: pi install git:github.com/psychobarge/pi-memory-forge
 pi -e ./                           # try a local checkout
 ```
 
@@ -37,7 +37,7 @@ Nothing to do: tell pi "remember that…", or correct it, and it saves a memory.
 
 ## Settings
 
-Global: `~/.pi/agent/pi-mem-forge.json`. Per project (trusted projects only): `.pi/pi-mem-forge.json`.
+Global: `~/.pi/agent/pi-memory-forge.json`. Per project (trusted projects only): `.pi/pi-memory-forge.json`.
 
 ```json
 {
@@ -51,7 +51,7 @@ Global: `~/.pi/agent/pi-mem-forge.json`. Per project (trusted projects only): `.
 | `enabled` | Turn memory on or off. Default `true`. `/memory` toggles it in the project file |
 | `memoryDir` | Replaces `~/.pi/agent/projects` as the base directory; the `<project-slug>/memory/` part is kept. **Global file only:** a project file cannot redirect memory |
 
-`PI_MEM_FORGE_DISABLE=1` turns the extension off whatever the settings say; `/memory` cannot re-enable it while it is set. An unreadable settings file is ignored with a warning.
+`PI_MEMORY_FORGE_DISABLE=1` turns the extension off whatever the settings say; `/memory` cannot re-enable it while it is set. An unreadable settings file is ignored with a warning.
 
 ## Develop
 

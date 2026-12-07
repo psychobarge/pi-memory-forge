@@ -6,7 +6,7 @@ import { memorySection } from "./prompts.ts";
 
 const SECTION = "memory"; // pi renders it as <memory>…</memory>
 
-export default function memForge(pi: ExtensionAPI) {
+export default function memoryForge(pi: ExtensionAPI) {
   let enabled = false;
   let dir: string | undefined; // this session's memory directory, once created
   let index: string | undefined; // MEMORY.md snapshot, frozen for the session
@@ -20,11 +20,11 @@ export default function memForge(pi: ExtensionAPI) {
     if (!warned.has(msg)) (warned.add(msg), notify(ctx, msg, "warning"));
   };
 
-  const projectFile = (ctx: ExtensionContext) => join(ctx.cwd, ".pi", "pi-mem-forge.json");
+  const projectFile = (ctx: ExtensionContext) => join(ctx.cwd, ".pi", "pi-memory-forge.json");
 
   function settings(ctx: ExtensionContext): Settings {
     const agentDir = getAgentDir();
-    const { settings, warnings } = loadSettings(join(agentDir, "pi-mem-forge.json"), ctx.isProjectTrusted() ? projectFile(ctx) : undefined, process.env, agentDir);
+    const { settings, warnings } = loadSettings(join(agentDir, "pi-memory-forge.json"), ctx.isProjectTrusted() ? projectFile(ctx) : undefined, process.env, agentDir);
     warnings.forEach((w) => warn(ctx, w));
     enabled = settings.enabled;
     return settings;
@@ -38,7 +38,7 @@ export default function memForge(pi: ExtensionAPI) {
     } catch (e) {
       failed = true;
       dir = index = undefined;
-      return warn(ctx, `pi-mem-forge: cannot create ${d}: ${(e as Error).message}. Memory is off for this session.`);
+      return warn(ctx, `pi-memory-forge: cannot create ${d}: ${(e as Error).message}. Memory is off for this session.`);
     }
     dir = d;
     const file = join(d, INDEX_FILE);
@@ -80,15 +80,15 @@ export default function memForge(pi: ExtensionAPI) {
   });
 
   async function toggle(ctx: ExtensionContext) {
-    if (process.env.PI_MEM_FORGE_DISABLE === "1") return notify(ctx, "PI_MEM_FORGE_DISABLE=1 keeps memory off whatever the settings say: unset it first.", "warning");
-    if (!ctx.isProjectTrusted()) return notify(ctx, "This project is not trusted: its .pi/pi-mem-forge.json is ignored. Trust it first, or set enabled in the global file.", "warning");
+    if (process.env.PI_MEMORY_FORGE_DISABLE === "1") return notify(ctx, "PI_MEMORY_FORGE_DISABLE=1 keeps memory off whatever the settings say: unset it first.", "warning");
+    if (!ctx.isProjectTrusted()) return notify(ctx, "This project is not trusted: its .pi/pi-memory-forge.json is ignored. Trust it first, or set enabled in the global file.", "warning");
     const file = projectFile(ctx);
     try {
       const text = withSetting(existsSync(file) ? readFileSync(file, "utf8") : undefined, "enabled", !enabled);
       mkdirSync(join(ctx.cwd, ".pi"), { recursive: true });
       writeFileSync(file, text);
     } catch (e) {
-      return notify(ctx, `pi-mem-forge: cannot update ${file}: ${(e as Error).message}`, "warning");
+      return notify(ctx, `pi-memory-forge: cannot update ${file}: ${(e as Error).message}`, "warning");
     }
     enabled = !enabled;
     notify(ctx, `Memory ${enabled ? "enabled" : "disabled"} for this project from the next turn.`);

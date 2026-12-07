@@ -1,4 +1,4 @@
-# pi-mem-forge — Specification
+# pi-memory-forge — Specification
 
 | | |
 |---|---|
@@ -42,13 +42,13 @@ and an index injected at session start.
   typecheck scripts as `pi-spec-mode`. No runtime dependency beyond the pi peer
   dependency.
 - Command: `/memory`.
-- Settings file: `~/.pi/agent/pi-mem-forge.json` (global) and
-  `<project>/.pi/pi-mem-forge.json` (project, read only when the project is
+- Settings file: `~/.pi/agent/pi-memory-forge.json` (global) and
+  `<project>/.pi/pi-memory-forge.json` (project, read only when the project is
   trusted). Keys:
   - `enabled` (boolean, default `true`).
   - `memoryDir` (string, default unset → computed, see rule 1). **Global file
     only**; ignored in the project file.
-- Environment: `PI_MEM_FORGE_DISABLE=1` disables the extension, whatever the
+- Environment: `PI_MEMORY_FORGE_DISABLE=1` disables the extension, whatever the
   settings say.
 
 Flow:
@@ -142,7 +142,7 @@ Flow:
   description from the frontmatter) and the directory path, plus a menu:
   *Open folder*, *Show MEMORY.md*, *Disable / Enable for this project*.
 - *Disable / Enable* writes `enabled` in the project settings file
-  (`.pi/pi-mem-forge.json`) and takes effect at the next turn.
+  (`.pi/pi-memory-forge.json`) and takes effect at the next turn.
 - *Open folder* uses the OS opener (`open`, `xdg-open`, `explorer`); without a
   UI, the path is printed.
 - Footer status: none. Memory is a background feature.

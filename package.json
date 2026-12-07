@@ -1,5 +1,5 @@
 {
-  "name": "pi-mem-forge",
+  "name": "pi-memory-forge",
   "version": "0.1.0-beta.1",
   "description": "Pi extension that gives the agent a per-project file-based memory, Claude Code style.",
   "type": "module",

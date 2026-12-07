@@ -112,7 +112,7 @@ test("settings: absent file, invalid JSON, project memoryDir ignored, env var wi
   assert.equal(loadSettings(g, undefined, {}, d).settings.enabled, true);
 
   writeFileSync(g, JSON.stringify({ enabled: true }));
-  assert.equal(loadSettings(g, undefined, { PI_MEM_FORGE_DISABLE: "1" }, d).settings.enabled, false);
+  assert.equal(loadSettings(g, undefined, { PI_MEMORY_FORGE_DISABLE: "1" }, d).settings.enabled, false);
 });
 
 test("listMemories reads name, nested type and description; skips MEMORY.md", () => {

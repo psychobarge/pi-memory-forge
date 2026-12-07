@@ -13,5 +13,5 @@ First public beta.
 - Memory directory `~/.pi/agent/projects/<project-slug>/memory/`, shared by the sub-folders and linked worktrees of a repository; each git submodule gets its own.
 - Warning appended to a `write`, `edit` or `bash` result that leaves `MEMORY.md` over the size limit.
 - `/memory` command: list memories, open the folder, show `MEMORY.md`, enable or disable memory for the project.
-- Settings in `~/.pi/agent/pi-mem-forge.json` and `<project>/.pi/pi-mem-forge.json` (trusted projects only): `enabled`, and `memoryDir` (global file only). `PI_MEM_FORGE_DISABLE=1` turns the extension off.
+- Settings in `~/.pi/agent/pi-memory-forge.json` and `<project>/.pi/pi-memory-forge.json` (trusted projects only): `enabled`, and `memoryDir` (global file only). `PI_MEMORY_FORGE_DISABLE=1` turns the extension off.
 - Prompt rules: index lines state the fact itself, not its topic; what an MCP server or other external tool returned is never saved, only a pointer to it.

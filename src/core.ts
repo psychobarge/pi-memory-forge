@@ -96,7 +96,7 @@ function readJson(file: string | undefined, warnings: string[]): Record<string, 
     if (typeof obj !== "object" || obj === null || Array.isArray(obj)) throw new Error("not a JSON object");
     return obj;
   } catch (e) {
-    warnings.push(`pi-mem-forge: ignoring ${file}: ${(e as Error).message}`);
+    warnings.push(`pi-memory-forge: ignoring ${file}: ${(e as Error).message}`);
     return {};
   }
 }
@@ -108,7 +108,7 @@ export function loadSettings(global: string, project: string | undefined, env: R
   const p = readJson(project, warnings);
   const flag = (v: unknown) => (typeof v === "boolean" ? v : undefined);
   const settings: Settings = {
-    enabled: env.PI_MEM_FORGE_DISABLE === "1" ? false : (flag(p.enabled) ?? flag(g.enabled) ?? true),
+    enabled: env.PI_MEMORY_FORGE_DISABLE === "1" ? false : (flag(p.enabled) ?? flag(g.enabled) ?? true),
     // global file only: a project must never redirect where memories are read from
     memoryDir: typeof g.memoryDir === "string" && g.memoryDir ? resolvePath(g.memoryDir, agentDir) : undefined,
   };
