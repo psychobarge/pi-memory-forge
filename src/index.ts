@@ -55,6 +55,8 @@ export default function memForge(pi: ExtensionAPI) {
 
   pi.on("session_start", (_e, ctx) => start(ctx));
   pi.on("session_tree", (_e, ctx) => start(ctx));
+  // compaction drops the tool history that showed this session's memory writes: reread the index
+  pi.on("session_compact", (_e, ctx) => start(ctx));
 
   pi.on("before_agent_start", (event, ctx) => {
     const sections = event.systemPromptOptions.sections;

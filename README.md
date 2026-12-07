@@ -5,7 +5,7 @@ A pi extension that gives the agent a per-project memory, modelled on Claude Cod
 ## How it works
 
 - Memories live in `~/.pi/agent/projects/<project-slug>/memory/`. The slug is the project root with every non-alphanumeric character replaced by `-`. Inside git, the root is the main worktree, so sub-folders and linked worktrees share one memory.
-- `MEMORY.md` is read once per session (and again after `/tree` navigation). Only its first 200 lines or 25 KB are injected, as a `<memory>` section. Writes made during a session show up from the next session on.
+- `MEMORY.md` is read once per session (and again after `/tree` navigation and after compaction). Only its first 200 lines or 25 KB are injected, as a `<memory>` section. Writes made during a session show up from the next session on.
 - When a `write`/`edit` (or a `bash` command naming `MEMORY.md`) leaves `MEMORY.md` over that limit, the tool result tells the agent to shorten it.
 - Memory files themselves are never injected: the agent reads them when they are relevant.
 

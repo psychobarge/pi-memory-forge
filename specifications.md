@@ -92,7 +92,9 @@ Flow:
 ### Index injection
 
 6. `MEMORY.md` is read once at `session_start` (and again on `session_tree` /
-   session switch). The same text is injected on every turn of the session, as
+   session switch, and on `session_compact`: compaction drops the tool history
+   that showed this session's memory writes, and pi patches only the changed
+   section, so the refresh keeps the cached prefix). The same text is injected on every turn of the session, as
    Claude Code does; writes made during the session are already visible in the
    tool history. (Pi diffs sections and sends only a changed one as a
    mid-conversation system message, so a refresh would be cheap, but a frozen
@@ -148,7 +150,7 @@ Flow:
 | What | Target | Why that number |
 |------|--------|-----------------|
 | Injected index | 200 lines or 25 KB, first reached | Same as Claude Code; keeps the fixed prompt cost bounded |
-| Injection frequency | Once per session, frozen | Same as Claude Code; no mid-session prompt patch |
+| Injection frequency | Once per session, frozen until `/tree` or compaction | Same as Claude Code; no mid-session prompt patch outside those two |
 | Memory file size | No limit enforced | Files are only read on demand |
 | Settings | Absent / invalid file never throws | Same rule as pi-spec-mode |
 

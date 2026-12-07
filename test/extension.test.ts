@@ -56,7 +56,7 @@ test("session start creates the memory directory and injects an empty index", as
   assert.ok(section.endsWith("## MEMORY.md\n\n(empty)"));
 });
 
-test("the section stays identical across turns after a mid-session write; session_tree rereads", async () => {
+test("the section stays identical across turns after a mid-session write; session_tree and session_compact reread", async () => {
   const h = harness();
   mkdirSync(h.dir, { recursive: true });
   writeFileSync(join(h.dir, "MEMORY.md"), "- [a](a.md) — first\n");
@@ -67,6 +67,9 @@ test("the section stays identical across turns after a mid-session write; sessio
   assert.equal(await h.prompt(), first);
   await h.fire("session_tree", {});
   assert.ok((await h.prompt()).includes("second"));
+  writeFileSync(join(h.dir, "MEMORY.md"), "- [c](c.md) — third\n");
+  await h.fire("session_compact", {});
+  assert.ok((await h.prompt()).includes("third"));
 });
 
 test("a write leaving MEMORY.md over the limit gets a warning; under the limit or another file does not", async () => {
