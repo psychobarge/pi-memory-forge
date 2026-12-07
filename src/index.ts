@@ -75,6 +75,7 @@ export default function memForge(pi: ExtensionAPI) {
   });
 
   async function toggle(ctx: ExtensionContext) {
+    if (process.env.PI_MEM_FORGE_DISABLE === "1") return notify(ctx, "PI_MEM_FORGE_DISABLE=1 keeps memory off whatever the settings say: unset it first.", "warning");
     if (!ctx.isProjectTrusted()) return notify(ctx, "This project is not trusted: its .pi/pi-mem-forge.json is ignored. Trust it first, or set enabled in the global file.", "warning");
     const file = projectFile(ctx);
     try {

@@ -106,6 +106,20 @@ test("/memory lists memories and Disable writes the project file, effective next
   assert.equal(await h.prompt(), undefined);
 });
 
+test("/memory cannot enable memory while the env var forces it off", async () => {
+  const h = harness({ trusted: true });
+  process.env.PI_MEM_FORGE_DISABLE = "1";
+  try {
+    await h.fire("session_start", { reason: "startup" });
+    h.ctx.ui.select = async (_t: string, o: string[]) => o[2];
+    await h.commands.memory.handler("", h.ctx);
+    assert.ok(!existsSync(join(h.cwd, ".pi")));
+    assert.match(h.notes.at(-1)!, /PI_MEM_FORGE_DISABLE/);
+  } finally {
+    delete process.env.PI_MEM_FORGE_DISABLE;
+  }
+});
+
 test("an untrusted project cannot be toggled from /memory", async () => {
   const h = harness();
   await h.fire("session_start", { reason: "startup" });
