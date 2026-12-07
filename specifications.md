@@ -115,6 +115,8 @@ Flow:
     result a short warning: current size, the limit, and an instruction to
     shorten the index (merge, shorten hooks, delete stale entries) so nothing
     past the limit is lost at the next session.
+    The same check runs after a successful `bash` call whose command contains
+    `MEMORY.md` (the agent may append with `echo … >> MEMORY.md`).
 12. Under the limit, the tool result is left untouched. Writes to other files in
     the memory directory are not checked.
 

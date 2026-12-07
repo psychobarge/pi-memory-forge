@@ -65,11 +65,14 @@ export default function memForge(pi: ExtensionAPI) {
   });
 
   pi.on("tool_result", (event, ctx) => {
-    if (!enabled || !dir || event.isError || (event.toolName !== "write" && event.toolName !== "edit")) return;
-    const path = event.input.path;
-    if (typeof path !== "string") return;
-    const file = resolvePath(path, ctx.cwd);
-    if (file !== join(dir, INDEX_FILE) || !existsSync(file)) return;
+    if (!enabled || !dir || event.isError) return;
+    const file = join(dir, INDEX_FILE);
+    const { path, command } = event.input as { path?: unknown; command?: unknown };
+    const touched =
+      ((event.toolName === "write" || event.toolName === "edit") && typeof path === "string" && resolvePath(path, ctx.cwd) === file) ||
+      // a shell command naming the index may have appended to it (e.g. `echo … >> MEMORY.md`)
+      (event.toolName === "bash" && typeof command === "string" && command.includes(INDEX_FILE));
+    if (!touched || !existsSync(file)) return;
     const warning = sizeWarning(readFileSync(file, "utf8"));
     if (warning) return { content: [...event.content, { type: "text", text: warning }] };
   });

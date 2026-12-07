@@ -80,6 +80,17 @@ test("a write leaving MEMORY.md over the limit gets a warning; under the limit o
   assert.equal(await h.write(join(h.dir, "other.md"), big), undefined);
 });
 
+test("a bash command naming MEMORY.md that leaves it over the limit gets a warning", async () => {
+  const h = harness();
+  await h.fire("session_start", { reason: "startup" });
+  writeFileSync(join(h.dir, "MEMORY.md"), "- x\n".repeat(201));
+  const bash = (command: string) =>
+    h.fire("tool_result", { toolName: "bash", toolCallId: "b", input: { command }, content: [{ type: "text", text: "" }], isError: false });
+  const out: any = await bash(`echo '- y' >> ${join(h.dir, "MEMORY.md")}`);
+  assert.match(out.content[1].text, /201 lines/);
+  assert.equal(await bash("ls"), undefined);
+});
+
 test("disabled by the env var: no directory, no section, no warning", async () => {
   const h = harness();
   process.env.PI_MEM_FORGE_DISABLE = "1";
